@@ -1,0 +1,80 @@
+name: Generate SDK
+
+on:
+  repository_dispatch:
+    types: [openapi-updated]
+  workflow_dispatch:
+    inputs:
+      openapi:
+        description: Reviewed OpenAPI JSON document
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: bun install --frozen-lockfile
+
+      - name: Write developer-provided OpenAPI document
+        env:
+          DISPATCH_OPENAPI: ${{ toJSON(github.event.client_payload.openapi) }}
+          INPUT_OPENAPI: ${{ github.event.inputs.openapi }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { writeFile } from 'node:fs/promises';
+
+          const dispatch = process.env.DISPATCH_OPENAPI || '';
+          const input = process.env.INPUT_OPENAPI || '';
+          const raw = dispatch && dispatch !== 'null' ? dispatch : input;
+          if (!raw.trim()) {
+            process.exit(0);
+          }
+
+          const parsed = JSON.parse(raw);
+          const document = typeof parsed === 'string' ? JSON.parse(parsed) : parsed;
+          await writeFile('fern/openapi.json', `${JSON.stringify(document, null, 2)}\n`);
+          EOF
+
+      - name: Generate SDK
+        env:
+          FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
+        run: bun run generate
+
+      - run: bun run check-types && bun run build && bun run pack-check
+
+      - name: Open or update generated SDK pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No generated changes."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B sdk/regenerate
+          git add fern/openapi.json src
+          git commit -m "Regenerate TypeScript SDK from the developer-provided OpenAPI export."
+          git push --force origin sdk/regenerate
+
+          if gh pr view sdk/regenerate >/dev/null 2>&1; then
+            gh pr edit sdk/regenerate --title "Regenerate TypeScript SDK" --body "Updates the generated client from the developer-provided OpenAPI export."
+          else
+            gh pr create --base main --head sdk/regenerate --title "Regenerate TypeScript SDK" --body "Updates the generated client from the developer-provided OpenAPI export."
+          fi

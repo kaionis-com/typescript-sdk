@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.fern-output/
+*.tgz
+.env
+.env.*
+.DS_Store
+fern/.guest-session

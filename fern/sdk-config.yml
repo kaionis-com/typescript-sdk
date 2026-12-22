@@ -1,0 +1,37 @@
+schemaVersion: sdk-config/v1
+sdkName: Kaionis
+sdkVersion: 0.0.1
+
+source:
+  specs:
+    - id: kaionis
+      type: openapi
+      path: ./openapi.json
+
+api:
+  auth:
+    schemes:
+      - id: Bearer
+        type: bearer
+        environmentVariable: KAIONIS_API_KEY
+
+client:
+  retry:
+    maxAttempts: 3
+  timeoutMs: 60000
+
+package:
+  description: TypeScript SDK for the Kaionis Memory Layer API.
+
+targets:
+  - language: typescript
+    generatorVersion: 4.28.0
+    package:
+      packageName: '@kaionis/sdk'
+    generation:
+      naming:
+        clientName: MemoryClient
+      namespaceExportName: MemoryClient
+    output:
+      delivery: files
+      path: ../.fern-output
