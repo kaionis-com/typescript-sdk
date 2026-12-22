@@ -57,3 +57,5 @@ bun run pack-check
 ```
 
 Kaionis developers provide the reviewed `openapi.json`. Copy that file to `fern/openapi.json` and regenerate. Do not invent the spec, and do not fetch a live production OpenAPI URL.
+
+To regenerate from GitHub Actions and publish a new npm version, follow [DEPLOYMENT.md](DEPLOYMENT.md).
