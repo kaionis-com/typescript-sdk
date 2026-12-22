@@ -40,4 +40,4 @@ jobs:
 
       - run: bun run check-types && bun run build && bun run pack-check
 
-      - run: npm publish --access public
+      - run: npm stage publish --access public
