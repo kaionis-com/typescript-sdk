@@ -113,11 +113,12 @@ npm will not accept a second publish of an existing version. After `0.0.1`, the 
 2. Set the same new version in both files:
    - `version` in `package.json`
    - `sdkVersion` in `fern/sdk-config.yml`
-3. Commit only those version changes.
-4. Open a pull request into `main`.
-5. Wait for **CI** to pass.
-6. Merge the version pull request into `main`.
-7. Wait for **CI** on `main` to pass.
+3. Run `bun run generate`. Fern writes `sdkVersion` into generated `src/` files, including `src/version.ts`, the `User-Agent` header, and `X-Fern-SDK-Version`.
+4. Commit the version files and the regenerated `src/` files together. Do not edit `src/` by hand.
+5. Open a pull request into `main`.
+6. Wait for **CI** to pass.
+7. Merge the version pull request into `main`.
+8. Wait for **CI** on `main` to pass.
 
 Example for `0.0.2`:
 
@@ -268,7 +269,11 @@ The workflow found no changes in `fern/openapi.json` or `src/`. Confirm you prov
 
 ### CI fails with generated SDK drift
 
-The committed `src/` does not match `fern/openapi.json`. Run **Generate SDK** again from `main` with the reviewed OpenAPI document, then merge the updated `sdk/regenerate` pull request. Do not patch `src/` by hand.
+The committed `src/` does not match the current Fern inputs. **CI** runs `bun run generate` and fails if `git status` is dirty.
+
+If `sdkVersion` in `fern/sdk-config.yml` was bumped, run `bun run generate` on the version branch and commit the regenerated `src/` files. Fern bakes that version into `src/version.ts`, `src/Client.ts`, and `src/http/transport/request-builder.ts`.
+
+If `fern/openapi.json` changed, run **Generate SDK** again from `main` with the reviewed OpenAPI document, then merge the updated `sdk/regenerate` pull request. Do not patch `src/` by hand.
 
 ### Publish npm fails because the tag does not match package.json
 
