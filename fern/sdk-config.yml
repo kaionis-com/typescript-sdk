@@ -27,7 +27,7 @@ targets:
   - language: typescript
     generatorVersion: 4.28.0
     package:
-      packageName: '@kaionis/sdk'
+      packageName: 'kaionis'
     generation:
       naming:
         clientName: MemoryClient

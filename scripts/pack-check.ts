@@ -54,6 +54,9 @@ for (const fragment of forbiddenPathFragments) {
     fail(`Packed tarball listing includes forbidden path: ${fragment}`, dryRunListing);
   }
 }
+if (!dryRunListing.includes('LICENSE.md')) {
+  fail('Packed tarball listing does not include LICENSE.md', dryRunListing);
+}
 
 const pack = run(['npm', 'pack']);
 if (pack.exitCode !== 0) {
@@ -92,7 +95,7 @@ try {
 
   await writeFile(
     join(tempProject, 'consumer.ts'),
-    `import { MemoryClient } from '@kaionis/sdk';
+    `import { MemoryClient } from 'kaionis';
 
 const cloud = new MemoryClient({});
 const withKey = new MemoryClient({ token: process.env.KAIONIS_API_KEY });

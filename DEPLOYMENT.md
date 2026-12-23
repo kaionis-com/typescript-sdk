@@ -1,6 +1,6 @@
 # Deployment
 
-Current published package: `@kaionis/sdk@0.0.1`
+Current published package: `kaionis@0.0.1`
 
 ## What this guide does
 
@@ -20,8 +20,8 @@ Complete these before starting.
 2. The repository secret `FERN_TOKEN` is already set under **Settings → Secrets and variables → Actions**. **Generate SDK** and **CI** need this secret to run Fern.
 3. You have the reviewed `openapi.json` from the Kaionis developers.
 4. **Generate SDK** exists on the default branch `main`. GitHub only shows **Run workflow** for `workflow_dispatch` after that file is on `main`.
-5. For the later npm approval step, you are an npm maintainer of `@kaionis/sdk` and two-factor authentication is enabled on your npm account.
-6. The npm trusted publisher for `@kaionis/sdk` is:
+5. For the later npm approval step, you are an npm maintainer of `kaionis` and two-factor authentication is enabled on your npm account.
+6. The npm trusted publisher for `kaionis` is:
    - Organization or user: `kaionis-com`
    - Repository: `typescript-sdk`
    - Workflow filename: `publish-npm.yml`
@@ -41,7 +41,7 @@ GitHub limits the whole `workflow_dispatch` input payload to 65,535 characters.
 Check the file size:
 
 ```sh
-wc -c openapi.json
+wc -c fern/openapi.json
 ```
 
 - If the count is **65,535 or less**, continue to Step 3 and paste the file into the workflow input.
@@ -144,7 +144,7 @@ Create the release from `main` after the version bump is merged.
 CLI equivalent:
 
 ```sh
-gh release create v0.0.2 --repo kaionis-com/typescript-sdk --target main --title "v0.0.2" --notes "Publish @kaionis/sdk 0.0.2."
+gh release create v0.0.2 --repo kaionis-com/typescript-sdk --target main --title "v0.0.2" --notes "Publish kaionis 0.0.2."
 ```
 
 Replace `v0.0.2` with the version you bumped.
@@ -171,14 +171,14 @@ gh run list --repo kaionis-com/typescript-sdk --workflow publish-npm.yml
 
 1. Sign in to npm.
 2. Open [https://www.npmjs.com/settings/~/staged-packages](https://www.npmjs.com/settings/~/staged-packages).
-3. Find `@kaionis/sdk` at the version you just staged.
+3. Find `kaionis` at the version you just staged.
 4. Review the staged package.
 5. Approve it and complete the 2FA challenge.
 
 CLI equivalent, after `npm login` with a current npm that supports `npm stage`:
 
 ```sh
-npm stage list @kaionis/sdk
+npm stage list kaionis
 npm stage view <stage-id>
 npm stage approve <stage-id>
 ```
@@ -190,7 +190,7 @@ npm stage approve <stage-id>
 1. Check the live version:
 
 ```sh
-npm view @kaionis/sdk version
+npm view kaionis version
 ```
 
 The command should print the version you just approved.
@@ -201,7 +201,7 @@ The command should print the version you just approved.
 mkdir /tmp/kaionis-sdk-smoke
 cd /tmp/kaionis-sdk-smoke
 npm init -y
-npm install --save-exact @kaionis/sdk@0.0.2
+npm install --save-exact kaionis@0.0.2
 ```
 
 Replace `0.0.2` with the version you published.
@@ -209,7 +209,7 @@ Replace `0.0.2` with the version you published.
 1. Type-check a file that imports the client:
 
 ```ts
-import { MemoryClient } from '@kaionis/sdk';
+import { MemoryClient } from 'kaionis';
 
 const client = new MemoryClient({});
 void client;

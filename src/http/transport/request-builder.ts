@@ -52,9 +52,9 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
       headers: new Map(),
       cookies: new Map(),
     };
-    this.addHeaderParam({ key: 'User-Agent', value: '@kaionis/sdk/0.0.1' });
+    this.addHeaderParam({ key: 'User-Agent', value: 'kaionis/0.0.1' });
     this.addHeaderParam({ key: 'X-Fern-Language', value: 'JavaScript' });
-    this.addHeaderParam({ key: 'X-Fern-SDK-Name', value: '@kaionis/sdk' });
+    this.addHeaderParam({ key: 'X-Fern-SDK-Name', value: 'kaionis' });
     this.addHeaderParam({ key: 'X-Fern-SDK-Version', value: '0.0.1' });
     this.addHeaderParam({ key: 'X-Fern-Runtime', value: RUNTIME.type });
     if (RUNTIME.version !== undefined) {
