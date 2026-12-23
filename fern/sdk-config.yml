@@ -1,6 +1,6 @@
 schemaVersion: sdk-config/v1
 sdkName: Kaionis
-sdkVersion: 0.0.1
+sdkVersion: 0.0.2
 
 source:
   specs:

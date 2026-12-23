@@ -48,8 +48,8 @@ export class MemoryClient {
     const identityHeaders = {
       'X-Fern-Language': 'JavaScript',
       'X-Fern-SDK-Name': 'kaionis',
-      'X-Fern-SDK-Version': '0.0.1',
-      'User-Agent': 'kaionis/0.0.1',
+      'X-Fern-SDK-Version': '0.0.2',
+      'User-Agent': 'kaionis/0.0.2',
       'X-Fern-Runtime': RUNTIME.type,
       ...(RUNTIME.version !== undefined ? { 'X-Fern-Runtime-Version': RUNTIME.version } : {}),
     };
