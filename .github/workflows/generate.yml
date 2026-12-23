@@ -1,14 +1,7 @@
 name: Generate SDK
 
 on:
-  repository_dispatch:
-    types: [openapi-updated]
   workflow_dispatch:
-    inputs:
-      openapi:
-        description: Reviewed OpenAPI JSON document
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -20,6 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Require a version branch
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            echo "Run Generate SDK from the version branch."
+            exit 1
+          fi
+          git checkout -B "${GITHUB_REF_NAME}"
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -30,26 +31,6 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: Write developer-provided OpenAPI document
-        env:
-          DISPATCH_OPENAPI: ${{ toJSON(github.event.client_payload.openapi) }}
-          INPUT_OPENAPI: ${{ github.event.inputs.openapi }}
-        run: |
-          node --input-type=module <<'EOF'
-          import { writeFile } from 'node:fs/promises';
-
-          const dispatch = process.env.DISPATCH_OPENAPI || '';
-          const input = process.env.INPUT_OPENAPI || '';
-          const raw = dispatch && dispatch !== 'null' ? dispatch : input;
-          if (!raw.trim()) {
-            process.exit(0);
-          }
-
-          const parsed = JSON.parse(raw);
-          const document = typeof parsed === 'string' ? JSON.parse(parsed) : parsed;
-          await writeFile('fern/openapi.json', `${JSON.stringify(document, null, 2)}\n`);
-          EOF
-
       - name: Generate SDK
         env:
           FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
@@ -57,7 +38,7 @@ jobs:
 
       - run: bun run check-types && bun run build && bun run pack-check
 
-      - name: Open or update generated SDK pull request
+      - name: Commit generated SDK and open or update the version pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,13 +49,16 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B sdk/regenerate
           git add fern/openapi.json src
           git commit -m "Regenerate TypeScript SDK from the developer-provided OpenAPI export."
-          git push --force origin sdk/regenerate
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
-          if gh pr view sdk/regenerate >/dev/null 2>&1; then
-            gh pr edit sdk/regenerate --title "Regenerate TypeScript SDK" --body "Updates the generated client from the developer-provided OpenAPI export."
+          VERSION="$(node -p "require('./package.json').version")"
+          TITLE="Release kaionis ${VERSION}"
+          BODY="Updates the SDK version, generated client, and OpenAPI export from branch ${GITHUB_REF_NAME}."
+
+          if gh pr view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh pr edit "${GITHUB_REF_NAME}" --title "${TITLE}" --body "${BODY}"
           else
-            gh pr create --base main --head sdk/regenerate --title "Regenerate TypeScript SDK" --body "Updates the generated client from the developer-provided OpenAPI export."
+            gh pr create --base main --head "${GITHUB_REF_NAME}" --title "${TITLE}" --body "${BODY}"
           fi
